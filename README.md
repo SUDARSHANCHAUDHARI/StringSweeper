@@ -11,6 +11,15 @@
 
 Finds hardcoded user-facing strings in an Android project (Compose + XML) that should be in strings.xml. Enforces the no-hardcoded-strings rule. Stdlib only.
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/StringSweeper.git
+cd StringSweeper
+```
+
 ## Usage
 
 ```bash
@@ -21,6 +30,10 @@ python3 string_sweeper.py --max 200         # cap output
 ## Requirements
 
 - Python 3 (standard library only — no dependencies)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
