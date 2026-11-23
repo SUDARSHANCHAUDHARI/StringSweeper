@@ -29,6 +29,19 @@ XML_ATTR = re.compile(r'android:(text|hint|contentDescription)\s*=\s*"([^"@][^"]
 HAS_LETTER = re.compile(r'[A-Za-z]{2,}')
 
 
+def tty_safe(s: str) -> str:
+    """Escape control chars (ANSI escapes etc.) from scanned files before printing."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in s)
+
+
+def skip_dir(dirpath: str, root: Path) -> bool:
+    """Skip tests and res/values* (strings.xml lives there). Matched on the path below root only,
+    so a project that itself sits under e.g. /Users/x/testing/ is still scanned."""
+    rel = os.path.relpath(dirpath, root)
+    low = "/" + ("" if rel == "." else rel.replace(os.sep, "/").lower())
+    return "/test" in low or "/androidtest" in low or "/res/values" in low
+
+
 def looks_userfacing(s: str) -> bool:
     if not HAS_LETTER.search(s):
         return False
@@ -85,13 +98,14 @@ def main():
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in PRUNE]
         # only main source, skip tests / values (strings.xml lives there legitimately)
-        low = dirpath.lower()
-        if "/test" in low or "/androidtest" in low or "/res/values" in low:
+        if skip_dir(dirpath, root):
             continue
         for fn in filenames:
             if not fn.endswith((".kt", ".xml")):
                 continue
             fp = Path(dirpath) / fn
+            if not fp.is_file():  # FIFOs/devices named *.xml would hang read_text
+                continue
             hits = scan_file(fp)
             if not hits:
                 continue
@@ -99,12 +113,12 @@ def main():
             total += len(hits)
             rel = fp.relative_to(root)
             if printed < a.max:
-                print(f"  {CY}{rel}{W}")
+                print(f"  {CY}{tty_safe(str(rel))}{W}")
                 for ln, kind, val in hits:
                     if printed >= a.max:
                         print(f"    {DIM}… more in this file{W}")
                         break
-                    v = val if len(val) <= 60 else val[:57] + "…"
+                    v = tty_safe(val if len(val) <= 60 else val[:57] + "…")
                     print(f"    {DIM}{ln:>4}{W} {Y}{kind:<8}{W} \"{v}\"")
                     printed += 1
     color = R if total else G
