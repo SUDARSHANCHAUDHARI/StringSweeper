@@ -83,7 +83,7 @@ def scan_file(fp: Path):
 def main():
     if "--about" in sys.argv:
         print("\n  StringSweeper v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
-              "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+              "  © 2026 SudarshanTechLabs. MIT License.\n  sunny.sudarshan@gmail.com\n")
         return
     ap = argparse.ArgumentParser(description="StringSweeper — find hardcoded Android strings")
     ap.add_argument("root", nargs="?", default=".", help="project dir (default cwd)")
